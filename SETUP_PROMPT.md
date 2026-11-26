@@ -83,8 +83,22 @@ icdiff tldr bat direnv starship zoxide ripgrep tree ncdu stow mise neovim
 
 ### macOS GUI apps (via `brew install --cask`)
 ```
-iterm2 karabiner-elements kindle telegram wechat deepl raycast
+iterm2 karabiner-elements telegram wechat deepl raycast
 ```
+
+- Install casks **one at a time** — one unavailable name aborts a combined `brew install --cask a b c`.
+- `karabiner-elements` runs a pkg installer with `sudo`: over SSH use `ssh -t` so the user can type the password.
+- Kindle has no cask any more: install from the App Store (`mas` also needs `sudo`).
+
+### Remote macOS without sudo (password not available yet)
+
+The shell layer works without Homebrew or Command Line Tools:
+- Repo: `curl -fsSL https://codeload.github.com/clbg/envSetups/tar.gz/refs/heads/master | tar -xz --strip-components=1 -C ~/envSetups`
+  (later turn it into a clone: clone to a temp dir, move its `.git` in, `git reset --hard origin/master`).
+- Dotfiles: `ln -sfn` the same targets stow would create.
+- Tools: `curl https://mise.run | sh`, then `mise use -g starship zoxide direnv fzf ripgrep bat neovim tmux tealdeer`.
+- Put `$HOME/.local/bin:$HOME/.local/share/mise/shims` on PATH in `~/.zshenv` — `.zshrc` runs `direnv hook` before `mise activate`.
+- Long `sudo` prompts over SSH can drop when the Mac sleeps: run under `caffeinate -dimsu` with `ServerAliveInterval`.
 
 ### Installation strategy
 
@@ -256,6 +270,7 @@ This setup allows syncing an Obsidian vault via Google Drive while keeping the G
 
 1.  **Locate the Google Drive Autosync folder**:
     - The agent should search common locations:
+        - `~/Autosync` (Linux common)
         - `~/Google Drive/My Drive/Autosync`
         - `~/Library/CloudStorage/GoogleDrive-*/My Drive/Autosync`
     - If a candidate is found, ask the user: "Found Autosync at `<path>`. Use this?"
